@@ -77,6 +77,9 @@ public class IntentApiReceiver extends BroadcastReceiver {
     public static final String COMMAND_TRIGGER_DATABASE_EXPORT = "nodomain.freeyourgadget.gadgetbridge.command.TRIGGER_DATABASE_EXPORT";
     public static final String COMMAND_TRIGGER_ZIP_EXPORT = "nodomain.freeyourgadget.gadgetbridge.command.TRIGGER_ZIP_EXPORT";
     public static final String COMMAND_SEND_WATCH_APP_MESSAGE = "nodomain.freeyourgadget.gadgetbridge.command.SEND_WATCH_APP_MESSAGE";
+    /// bekh's fork: install a file Gadgetbridge holds in its own files/install/ on the device, no UI. extras:
+    /// device, file (a bare name). gated by the watch app messages switch
+    public static final String COMMAND_INSTALL_FILE = "nodomain.freeyourgadget.gadgetbridge.command.INSTALL_FILE";
     public static final String COMMAND_DEBUG_SEND_NOTIFICATION = "nodomain.freeyourgadget.gadgetbridge.command.DEBUG_SEND_NOTIFICATION";
     public static final String COMMAND_DEBUG_INCOMING_CALL = "nodomain.freeyourgadget.gadgetbridge.command.DEBUG_INCOMING_CALL";
     public static final String COMMAND_DEBUG_END_CALL = "nodomain.freeyourgadget.gadgetbridge.command.DEBUG_END_CALL";
@@ -194,6 +197,33 @@ public class IntentApiReceiver extends BroadcastReceiver {
                 }
                 LOG.info("Sending a message to watch app {} on {}", appId, device.getAliasOrName());
                 deviceService.onSendWatchAppMessage(appId, payload.getBytes(StandardCharsets.UTF_8));
+                break;
+            }
+
+            case COMMAND_INSTALL_FILE: {
+                final DeviceService deviceService = getDeviceService(intent);
+                final GBDevice device = deviceService != null ? deviceService.getDevice() : null;
+                if (device == null) {
+                    LOG.warn("Install needs the device extra with a known device");
+                    return;
+                }
+                if (!GBApplication.getDeviceSpecificSharedPrefs(device.getAddress())
+                        .getBoolean(THIRD_PARTY_APPS_WATCH_APP_MESSAGES, false)) {
+                    LOG.warn("Intent API install not allowed for {}", device.getAliasOrName());
+                    return;
+                }
+                final String name = intent.getStringExtra("file");
+                if (name == null || name.isEmpty()) {
+                    LOG.warn("Install needs the file extra");
+                    return;
+                }
+                final File file = new File(new File(context.getFilesDir(), "install"), new File(name).getName());
+                if (!file.isFile()) {
+                    LOG.warn("Install file {} not found", file);
+                    return;
+                }
+                LOG.info("Installing {} on {}", file, device.getAliasOrName());
+                deviceService.onInstallApp(android.net.Uri.fromFile(file), Bundle.EMPTY);
                 break;
             }
 
@@ -397,6 +427,7 @@ public class IntentApiReceiver extends BroadcastReceiver {
         intentFilter.addAction(COMMAND_TRIGGER_DATABASE_EXPORT);
         intentFilter.addAction(COMMAND_TRIGGER_ZIP_EXPORT);
         intentFilter.addAction(COMMAND_SEND_WATCH_APP_MESSAGE);
+        intentFilter.addAction(COMMAND_INSTALL_FILE);
         intentFilter.addAction(COMMAND_DEBUG_SEND_NOTIFICATION);
         intentFilter.addAction(COMMAND_DEBUG_INCOMING_CALL);
         intentFilter.addAction(COMMAND_DEBUG_END_CALL);
