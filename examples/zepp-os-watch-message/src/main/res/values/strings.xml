@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Zepp message test</string>
+    <string name="intro">Sends and receives Zepp OS watch-app messages through Gadgetbridge. The payload box is UTF-8 text. This app base64-encodes it for the Intent extra and decodes messages it is explicitly given.</string>
+    <string name="gadgetbridge_package_hint">Gadgetbridge package</string>
+    <string name="default_gadgetbridge_package">nodomain.freeyourgadget.gadgetbridge</string>
+    <string name="device_hint">Watch address, AA:BB:CC:DD:EE:FF</string>
+    <string name="app_id_hint">Zepp app id, decimal</string>
+    <string name="payload_hint">Text to send</string>
+    <string name="listen">Listen</string>
+    <string name="send">Send</string>
+    <string name="status_idle">Nothing sent yet.</string>
+    <string name="received_heading">Received</string>
+    <string name="status_listening">Listening. Replies for this app id come only to this app.</string>
+    <string name="status_sent">Sent %1$d bytes.</string>
+    <string name="status_need_package">Enter the Gadgetbridge package name.</string>
+    <string name="status_need_address">Enter the watch address as AA:BB:CC:DD:EE:FF.</string>
+    <string name="status_need_app_id">Enter the Zepp app id as a decimal number.</string>
+    <string name="status_too_large">That text is larger than the bridge accepts.</string>
+    <string name="received_line">%1$s  app %2$s  %3$d bytes</string>
+    <string name="received_truncated">\n… display truncated, %1$d bytes received</string>
+</resources>

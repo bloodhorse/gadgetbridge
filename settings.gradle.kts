@@ -40,3 +40,6 @@ include(":GBDaoGenerator")
 include(":FitCodeGenerator")
 include(":KaitaiAuxGenerator")
 include(":GBProtobufGenerator")
+
+include(":zepp-os-watch-message")
+project(":zepp-os-watch-message").projectDir = file("examples/zepp-os-watch-message")
